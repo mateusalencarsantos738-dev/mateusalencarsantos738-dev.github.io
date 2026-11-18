@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 import { gsap } from "gsap"
-import { Lock } from "lucide-react"
+import { ArrowUpRight, Lock } from "lucide-react"
 
 export function Projects() {
   const containerRef = useRef<HTMLElement>(null)
@@ -55,6 +55,45 @@ export function Projects() {
         </div>
 
         <div className="flex flex-col gap-12 md:gap-24">
+          {/* Project 0: Lastro Financeiro (público, individual) */}
+          <div className="project-card group grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
+            <div className="md:col-span-5 flex flex-col items-start md:pl-8">
+              <div className="flex flex-wrap gap-2 mb-6">
+                {["FastAPI", "React", "TypeScript", "PostgreSQL", "MCP"].map(tag => (
+                  <span key={tag} className="px-3 py-1 rounded-full text-xs font-medium" style={{ border: '1px solid var(--color-border)' }}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              <h4 className="text-3xl md:text-4xl font-display font-bold mb-4">Lastro Financeiro</h4>
+              <p style={{ color: 'var(--color-muted-foreground)' }} className="text-lg mb-8 text-balance">
+                Projeto pessoal de finanças que roda no computador do usuário, com os dados guardados localmente. Controla contas, cartões com compras parceladas, orçamentos por ciclo, metas e patrimônio, e tem um servidor MCP para assistentes de IA consultarem e registrarem dados.
+              </p>
+
+              <a
+                href="https://github.com/mateusalencarsantos738-dev/lastro-financeiro"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-3 font-medium hover:opacity-70 transition-opacity duration-300"
+              >
+                <span>Ver no GitHub</span>
+                <div className="p-2 rounded-full" style={{ border: '1px solid var(--color-border)' }}>
+                  <ArrowUpRight size={16} />
+                </div>
+              </a>
+            </div>
+
+            <div className="md:col-span-7">
+              <div className="card-shell rounded-[2rem] p-2 border overflow-hidden">
+                <div className="card-core w-full aspect-[4/3] rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-center">
+                   <img src="/lastro-financeiro.png" alt="Lastro Financeiro: visão geral com dados fictícios" className="w-full h-full object-cover object-left-top" />
+                   <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Project 1: TRI.bunal */}
           <div className="project-card group grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
             <div className="md:col-span-7 order-2 md:order-1">
