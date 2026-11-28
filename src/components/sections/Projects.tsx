@@ -2,6 +2,30 @@ import { useEffect, useRef } from "react"
 import { gsap } from "gsap"
 import { ArrowUpRight, Lock } from "lucide-react"
 
+const projectsWithLiveSites = [
+  {
+    name: "Festeja",
+    description: "Projeto de extensão do IFPI para ajudar equipes a organizar festejos comunitários, acompanhar vendas e estoque e prestar contas do evento.",
+    tags: ["Flutter", "Django", "PostgreSQL", "Node.js"],
+    image: "/festeja.webp",
+    imageAlt: "Tela de login do Festeja",
+    links: [
+      { label: "Acessar o site", url: "https://festeja.armcorporation.com.br/" },
+    ],
+  },
+  {
+    name: "Forno & Fatia",
+    description: "Demonstração de um site para pizzaria artesanal, com cardápio digital para explorar sabores e escolher a próxima pizza.",
+    tags: ["HTML", "CSS", "JavaScript"],
+    image: "/forno-e-fatia.webp",
+    imageAlt: "Página inicial do Forno & Fatia com acesso ao cardápio",
+    links: [
+      { label: "Ver demonstração", url: "https://forno-e-fatia.vercel.app/" },
+      { label: "Ver no GitHub", url: "https://github.com/mateusalencarsantos738-dev/forno-e-fatia" },
+    ],
+  },
+]
+
 export function Projects() {
   const containerRef = useRef<HTMLElement>(null)
 
@@ -93,6 +117,52 @@ export function Projects() {
               </div>
             </div>
           </div>
+
+          {projectsWithLiveSites.map((project, index) => (
+            <div key={project.name} className="project-card group grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
+              <div className={`md:col-span-5 flex flex-col items-start ${index === 0 ? "md:order-2" : "md:pl-8"}`}>
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {project.tags.map(tag => (
+                    <span key={tag} className="px-3 py-1 rounded-full text-xs font-medium" style={{ border: '1px solid var(--color-border)' }}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <h4 className="text-3xl md:text-4xl font-display font-bold mb-4">{project.name}</h4>
+                <p style={{ color: 'var(--color-muted-foreground)' }} className="text-lg mb-8 text-balance">
+                  {project.description}
+                </p>
+
+                <div className="flex flex-wrap gap-x-6 gap-y-3">
+                  {project.links.map(link => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`${link.label} de ${project.name}`}
+                      className="flex items-center gap-3 font-medium hover:opacity-70 transition-opacity duration-300"
+                    >
+                      <span>{link.label}</span>
+                      <div className="p-2 rounded-full" style={{ border: '1px solid var(--color-border)' }}>
+                        <ArrowUpRight size={16} aria-hidden="true" />
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              <div className="md:col-span-7">
+                <div className="card-shell rounded-[2rem] p-2 border overflow-hidden">
+                  <div className="card-core w-full aspect-[4/3] rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-center">
+                    <img src={project.image} alt={project.imageAlt} width={1200} height={900} loading="lazy" className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
 
           {/* Project 1: TRI.bunal */}
           <div className="project-card group grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
