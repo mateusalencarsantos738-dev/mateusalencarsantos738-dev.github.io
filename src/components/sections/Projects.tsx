@@ -7,8 +7,12 @@ const projectsWithLiveSites = [
     name: "Festeja",
     description: "Projeto de extensão do IFPI para ajudar equipes a organizar festejos comunitários, acompanhar vendas e estoque e prestar contas do evento.",
     tags: ["Flutter", "Django", "PostgreSQL", "Node.js"],
-    image: "/festeja.webp",
-    imageAlt: "Tela de login do Festeja",
+    image: {
+      src: "/festeja-painel.webp",
+      alt: "Painel do Festeja com submissões de trabalhos, prazos e ações rápidas",
+      width: 1904,
+      height: 961,
+    },
     links: [
       { label: "Acessar o site", url: "https://festeja.armcorporation.com.br/" },
     ],
@@ -17,10 +21,14 @@ const projectsWithLiveSites = [
     name: "Forno & Fatia",
     description: "Demonstração de um site para pizzaria artesanal, com cardápio digital para explorar sabores e escolher a próxima pizza.",
     tags: ["HTML", "CSS", "JavaScript"],
-    image: "/forno-e-fatia.webp",
-    imageAlt: "Página inicial do Forno & Fatia com acesso ao cardápio",
+    image: {
+      src: "/forno-e-fatia-home.webp",
+      alt: "Página inicial do Forno & Fatia com acesso ao cardápio",
+      width: 1200,
+      height: 900,
+    },
     links: [
-      { label: "Ver demonstração", url: "https://forno-e-fatia.vercel.app/" },
+      { label: "Ver demonstração", url: "https://forno-e-fatia.pages.dev/" },
       { label: "Ver no GitHub", url: "https://github.com/mateusalencarsantos738-dev/forno-e-fatia" },
     ],
   },
@@ -155,8 +163,8 @@ export function Projects() {
 
               <div className="md:col-span-7">
                 <div className="card-shell rounded-[2rem] p-2 border overflow-hidden">
-                  <div className="card-core w-full aspect-[4/3] rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-center">
-                    <img src={project.image} alt={project.imageAlt} width={1200} height={900} loading="lazy" className="w-full h-full object-cover" />
+                  <div className="card-core w-full rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]">
+                    <img {...project.image} loading="lazy" className="block w-full h-auto" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   </div>
                 </div>
