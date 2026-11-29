@@ -1,6 +1,15 @@
 import { useEffect, useRef } from "react"
-import { gsap } from "gsap"
+import { scrollReveal } from "../../lib/scroll"
 import { ArrowUpRight, Lock } from "lucide-react"
+
+// Versões WebP geradas por scripts/otimizar-imagens.py (public/img/).
+const srcSet = (base: string, widths: number[]) =>
+  widths.map(w => `/img/${base}-${w}.webp ${w}w`).join(", ")
+
+// Largura do card: no celular ocupa a tela menos as margens; no desktop, 7 de 12 colunas.
+// Imagens com object-cover numa caixa 4/3 são mais largas que o card, então o
+// "sizes" leva em conta a proporção de cada uma.
+const SIZES_CARD = "(min-width: 768px) min(56vw, 700px), calc(100vw - 48px)"
 
 const projectsWithLiveSites = [
   {
@@ -8,7 +17,9 @@ const projectsWithLiveSites = [
     description: "Projeto de extensão do IFPI para ajudar equipes a organizar festejos comunitários, acompanhar vendas e estoque e prestar contas do evento.",
     tags: ["Flutter", "Django", "PostgreSQL", "Node.js"],
     image: {
-      src: "/festeja-painel.webp",
+      src: "/img/festeja-painel-1000.webp",
+      srcSet: srcSet("festeja-painel", [640, 1000, 1904]),
+      sizes: SIZES_CARD,
       alt: "Painel do Festeja com submissões de trabalhos, prazos e ações rápidas",
       width: 1904,
       height: 961,
@@ -22,7 +33,9 @@ const projectsWithLiveSites = [
     description: "Demonstração de um site para pizzaria artesanal, com cardápio digital para explorar sabores e escolher a próxima pizza.",
     tags: ["HTML", "CSS", "JavaScript"],
     image: {
-      src: "/forno-e-fatia-home.webp",
+      src: "/img/forno-e-fatia-home-1200.webp",
+      srcSet: srcSet("forno-e-fatia-home", [640, 1200]),
+      sizes: SIZES_CARD,
       alt: "Página inicial do Forno & Fatia com acesso ao cardápio",
       width: 1200,
       height: 900,
@@ -37,27 +50,13 @@ const projectsWithLiveSites = [
 export function Projects() {
   const containerRef = useRef<HTMLElement>(null)
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".project-card",
-        { y: 100, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 1.2,
-          stagger: 0.2,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 70%",
-          }
-        }
-      )
-    }, containerRef)
-
-    return () => ctx.revert()
-  }, [])
+  useEffect(() => scrollReveal(
+    containerRef,
+    ".project-card",
+    { y: 100, opacity: 0 },
+    { y: 0, opacity: 1, duration: 1.2, stagger: 0.2, ease: "power3.out" },
+    "top 70%",
+  ), [])
 
   return (
     <section id="projects" ref={containerRef} className="section-dark py-32 md:py-48 w-full relative z-10 overflow-hidden">
@@ -65,7 +64,8 @@ export function Projects() {
       {/* Large, low-opacity word creates presence without competing with content */}
       <div
         aria-hidden="true"
-        className="ghost-word ghost-work-mobile-fix select-none pointer-events-none absolute -top-4 -left-6 md:-left-8 md:-translate-y-[20px] md:translate-x-[29px] font-display font-bold leading-none z-0"
+        data-text="WORK"
+        className="ghost-text ghost-word ghost-work-mobile-fix select-none pointer-events-none absolute -top-4 -left-6 md:-left-8 md:-translate-y-[20px] md:translate-x-[29px] font-display font-bold leading-none z-0"
         style={{
           fontSize: 'clamp(8rem, 22vw, 15rem)',
           color: '#FDFBF7',
@@ -73,9 +73,7 @@ export function Projects() {
           letterSpacing: '-0.02em',
           whiteSpace: 'nowrap',
         }}
-      >
-        WORK
-      </div>
+      />
       <div className="px-4 md:px-8 max-w-7xl mx-auto w-full relative z-10">
         <div className="flex flex-col items-center text-center mb-16 md:mb-24">
           <h2 className="text-sm uppercase tracking-widest font-bold mb-4 opacity-70">
@@ -119,7 +117,17 @@ export function Projects() {
             <div className="md:col-span-7">
               <div className="card-shell rounded-[2rem] p-2 border overflow-hidden">
                 <div className="card-core w-full aspect-[4/3] rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-center">
-                   <img src="/lastro-financeiro.png" alt="Lastro Financeiro: visão geral com dados fictícios" className="w-full h-full object-cover object-left-top" />
+                   <img
+                     src="/img/lastro-financeiro-1000.webp"
+                     srcSet={srcSet("lastro-financeiro", [640, 1000, 1500])}
+                     sizes="(min-width: 768px) min(63vw, 790px), calc(113vw - 54px)"
+                     width={1500}
+                     height={1000}
+                     loading="lazy"
+                     decoding="async"
+                     alt="Lastro Financeiro: visão geral com dados fictícios"
+                     className="w-full h-full object-cover object-left-top"
+                   />
                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 </div>
               </div>
@@ -164,7 +172,7 @@ export function Projects() {
               <div className="md:col-span-7">
                 <div className="card-shell rounded-[2rem] p-2 border overflow-hidden">
                   <div className="card-core w-full rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]">
-                    <img {...project.image} loading="lazy" className="block w-full h-auto" />
+                    <img {...project.image} loading="lazy" decoding="async" className="block w-full h-auto" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   </div>
                 </div>
@@ -177,7 +185,17 @@ export function Projects() {
             <div className="md:col-span-7 order-2 md:order-1">
               <div className="card-shell rounded-[2rem] p-2 border overflow-hidden">
                 <div className="card-core w-full aspect-[4/3] rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-center">
-                   <img src="/Tribunal.png" alt="TRI.bunal" className="w-full h-full object-cover" />
+                   <img
+                     src="/img/tribunal-1000.webp"
+                     srcSet={srcSet("tribunal", [640, 1000, 1400, 1914])}
+                     sizes="(min-width: 768px) min(84vw, 1045px), calc(150vw - 72px)"
+                     width={1914}
+                     height={962}
+                     loading="lazy"
+                     decoding="async"
+                     alt="TRI.bunal"
+                     className="w-full h-full object-cover"
+                   />
                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 </div>
               </div>
@@ -233,7 +251,17 @@ export function Projects() {
             <div className="md:col-span-7">
               <div className="card-shell rounded-[2rem] p-2 border overflow-hidden">
                 <div className="card-core w-full aspect-[4/3] rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-center">
-                   <img src="/x9.jpeg" alt="X9 Cidadão" className="w-full h-full object-cover" />
+                   <img
+                     src="/img/x9-946.webp"
+                     srcSet={srcSet("x9", [640, 946])}
+                     sizes={SIZES_CARD}
+                     width={946}
+                     height={727}
+                     loading="lazy"
+                     decoding="async"
+                     alt="X9 Cidadão"
+                     className="w-full h-full object-cover"
+                   />
                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 </div>
               </div>

@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react"
 import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
+import type { ScrollTrigger } from "gsap/ScrollTrigger"
 import { Menu, X } from "lucide-react"
-
-gsap.registerPlugin(ScrollTrigger)
+import { loadScrollTrigger } from "../../lib/scroll"
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
@@ -26,45 +25,50 @@ export function Navbar() {
 
     const sections = Array.from(document.querySelectorAll('section'))
     const triggers: ScrollTrigger[] = []
+    let active = true
 
-    sections.forEach((section, index) => {
-      if (index === 0) return
+    loadScrollTrigger().then((ScrollTrigger) => {
+      if (!active) return
+      sections.forEach((section, index) => {
+        if (index === 0) return
 
-      const prevSection = sections[index - 1]
-      const isPrevLight = prevSection.classList.contains('section-light')
-      const isCurrentLight = section.classList.contains('section-light')
+        const prevSection = sections[index - 1]
+        const isPrevLight = prevSection.classList.contains('section-light')
+        const isCurrentLight = section.classList.contains('section-light')
 
-      if (isPrevLight === isCurrentLight) return
+        if (isPrevLight === isCurrentLight) return
 
-      // Seção clara -> Header escuro | Seção escura -> Header claro
-      const fromText = isPrevLight ? [5, 5, 5] : [255, 255, 255]
-      const toText = isCurrentLight ? [5, 5, 5] : [255, 255, 255]
-      const fromAlpha = isPrevLight ? 0.05 : 0.05
+        // Seção clara -> Header escuro | Seção escura -> Header claro
+        const fromText = isPrevLight ? [5, 5, 5] : [255, 255, 255]
+        const toText = isCurrentLight ? [5, 5, 5] : [255, 255, 255]
+        const fromAlpha = isPrevLight ? 0.05 : 0.05
 
-      const st = ScrollTrigger.create({
-        trigger: section,
-        start: "top 96px",  // 24px (top offset) + 72px (altura aprox do nav)
-        end: "top 24px",
-        scrub: true,
-        onUpdate: (self) => {
-          const p = self.progress // 0 a 1
-          const r = Math.round(fromText[0] + (toText[0] - fromText[0]) * p)
-          const g = Math.round(fromText[1] + (toText[1] - fromText[1]) * p)
-          const b = Math.round(fromText[2] + (toText[2] - fromText[2]) * p)
-          const textColor = `rgb(${r}, ${g}, ${b})`
-          const bgColor = `rgba(${r}, ${g}, ${b}, ${fromAlpha})`
-          const borderColor = `rgba(${r}, ${g}, ${b}, 0.1)`
-          nav.style.setProperty('--nav-text', textColor)
-          nav.style.setProperty('--nav-bg', bgColor)
-          nav.style.setProperty('--nav-border', borderColor)
-          nav.style.setProperty('--nav-hover', borderColor)
-        }
+        const st = ScrollTrigger.create({
+          trigger: section,
+          start: "top 96px",  // 24px (top offset) + 72px (altura aprox do nav)
+          end: "top 24px",
+          scrub: true,
+          onUpdate: (self) => {
+            const p = self.progress // 0 a 1
+            const r = Math.round(fromText[0] + (toText[0] - fromText[0]) * p)
+            const g = Math.round(fromText[1] + (toText[1] - fromText[1]) * p)
+            const b = Math.round(fromText[2] + (toText[2] - fromText[2]) * p)
+            const textColor = `rgb(${r}, ${g}, ${b})`
+            const bgColor = `rgba(${r}, ${g}, ${b}, ${fromAlpha})`
+            const borderColor = `rgba(${r}, ${g}, ${b}, 0.1)`
+            nav.style.setProperty('--nav-text', textColor)
+            nav.style.setProperty('--nav-bg', bgColor)
+            nav.style.setProperty('--nav-border', borderColor)
+            nav.style.setProperty('--nav-hover', borderColor)
+          }
+        })
+
+        triggers.push(st)
       })
-
-      triggers.push(st)
     })
 
     return () => {
+      active = false
       ctx.revert()
       triggers.forEach(t => t.kill())
     }

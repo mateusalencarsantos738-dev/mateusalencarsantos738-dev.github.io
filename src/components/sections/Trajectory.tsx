@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { gsap } from "gsap"
+import { scrollReveal } from "../../lib/scroll"
 
 const experiences = [
   {
@@ -25,27 +25,13 @@ const experiences = [
 export function Trajectory() {
   const containerRef = useRef<HTMLElement>(null)
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".trajectory-item",
-        { opacity: 0, x: -30 },
-        {
-          opacity: 1,
-          x: 0,
-          duration: 1,
-          stagger: 0.2,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 70%",
-          }
-        }
-      )
-    }, containerRef)
-
-    return () => ctx.revert()
-  }, [])
+  useEffect(() => scrollReveal(
+    containerRef,
+    ".trajectory-item",
+    { opacity: 0, x: -30 },
+    { opacity: 1, x: 0, duration: 1, stagger: 0.2, ease: "power3.out" },
+    "top 70%",
+  ), [])
 
   return (
     <section id="trajectory" ref={containerRef} className="section-light py-24 w-full relative z-10 overflow-hidden">
@@ -53,7 +39,8 @@ export function Trajectory() {
       {/* On light background, near-black at ~4% creates the same depth effect */}
       <div
         aria-hidden="true"
-        className="ghost-traj-mobile-fix select-none pointer-events-none absolute top-8 md:-translate-y-[17px] right-140 font-display font-bold leading-none z-0"
+        data-text="TRAJETÓRIA"
+        className="ghost-text ghost-traj-mobile-fix select-none pointer-events-none absolute top-8 md:-translate-y-[17px] right-140 font-display font-bold leading-none z-0"
         style={{
           fontSize: 'clamp(4rem, 10vw, 9rem)',
           color: '#050505',
@@ -62,9 +49,7 @@ export function Trajectory() {
           whiteSpace: 'nowrap',
           transform: 'translateX(6%)',
         }}
-      >
-        TRAJETÓRIA
-      </div>
+      />
       <div className="px-4 md:px-8 max-w-7xl mx-auto w-full relative z-10">
         <div className="flex flex-col md:flex-row gap-16">
           <div className="md:w-1/3">

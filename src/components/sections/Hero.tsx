@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react"
 import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
+import type { ScrollTrigger } from "gsap/ScrollTrigger"
 import { ArrowUpRight } from "lucide-react"
 import { MagneticButton } from "../ui/MagneticButton"
 import { WHATSAPP_URL, EMAIL } from "../../lib/utils"
+import { loadScrollTrigger } from "../../lib/scroll"
 
 export function Hero() {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -13,6 +14,7 @@ export function Hero() {
 
     const tl = gsap.timeline({ defaults: { ease: "power4.out" } })
     let st: ScrollTrigger | undefined
+    let active = true
 
     if (!reduceMotion) {
       tl.fromTo(
@@ -34,19 +36,23 @@ export function Hero() {
       )
 
       // Parallax on scroll
-      st = ScrollTrigger.create({
-        trigger: containerRef.current,
-        start: "top top",
-        end: "bottom top",
-        scrub: 0.8,
-        animation: gsap.to(containerRef.current, {
-          yPercent: 30,
-          ease: "none",
+      loadScrollTrigger().then((ScrollTrigger) => {
+        if (!active) return
+        st = ScrollTrigger.create({
+          trigger: containerRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.8,
+          animation: gsap.to(containerRef.current, {
+            yPercent: 30,
+            ease: "none",
+          })
         })
       })
     }
 
     return () => {
+      active = false
       tl.kill()
       st?.kill()
     }
@@ -82,7 +88,7 @@ export function Hero() {
 
           {/* Primary CTAs */}
           <div className="hero-cta flex items-center gap-4">
-            <MagneticButton href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="bg-foreground text-background px-4">
+            <MagneticButton href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="bg-foreground text-background !px-4">
               {/* Espaçador invisível para balancear a seta e centralizar o texto perfeitamente */}
               <div className="mr-2 w-8 shrink-0" aria-hidden="true" />
               

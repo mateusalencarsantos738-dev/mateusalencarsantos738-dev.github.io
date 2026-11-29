@@ -1,30 +1,16 @@
 import { useEffect, useRef } from "react"
-import { gsap } from "gsap"
+import { scrollReveal } from "../../lib/scroll"
 
 export function About() {
   const sectionRef = useRef<HTMLElement>(null)
   
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".about-card",
-        { y: 60, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 1,
-          stagger: 0.15,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 75%",
-          }
-        }
-      )
-    }, sectionRef)
-    
-    return () => ctx.revert()
-  }, [])
+  useEffect(() => scrollReveal(
+    sectionRef,
+    ".about-card",
+    { y: 60, opacity: 0 },
+    { y: 0, opacity: 1, duration: 1, stagger: 0.15, ease: "power3.out" },
+    "top 75%",
+  ), [])
 
   return (
     <section id="about" ref={sectionRef} className="section-light py-24 md:py-40 w-full relative z-10">

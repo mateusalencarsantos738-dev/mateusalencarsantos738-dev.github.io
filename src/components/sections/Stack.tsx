@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { gsap } from "gsap"
+import { scrollReveal } from "../../lib/scroll"
 
 const technologies = [
   "Java", "Python", "JavaScript", "TypeScript", 
@@ -10,28 +10,13 @@ const technologies = [
 export function Stack() {
   const containerRef = useRef<HTMLElement>(null)
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".tech-pill",
-        { opacity: 0, scale: 0.9, y: 20 },
-        {
-          opacity: 1,
-          scale: 1,
-          y: 0,
-          duration: 0.8,
-          stagger: 0.05,
-          ease: "back.out(1.5)",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 80%",
-          }
-        }
-      )
-    }, containerRef)
-
-    return () => ctx.revert()
-  }, [])
+  useEffect(() => scrollReveal(
+    containerRef,
+    ".tech-pill",
+    { opacity: 0, scale: 0.9, y: 20 },
+    { opacity: 1, scale: 1, y: 0, duration: 0.8, stagger: 0.05, ease: "back.out(1.5)" },
+    "top 80%",
+  ), [])
 
   return (
     <section id="stack" ref={containerRef} className="section-light py-24 w-full relative z-10">
