@@ -187,10 +187,10 @@ export function Projects() {
                 <div className="card-core w-full aspect-[4/3] rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-center">
                    <img
                      src="/img/tribunal-1000.webp"
-                     srcSet={srcSet("tribunal", [640, 1000, 1400, 1914])}
+                     srcSet={srcSet("tribunal", [640, 1000, 1400, 1885])}
                      sizes="(min-width: 768px) min(84vw, 1045px), calc(150vw - 72px)"
-                     width={1914}
-                     height={962}
+                     width={1885}
+                     height={957}
                      loading="lazy"
                      decoding="async"
                      alt="TRI.bunal"

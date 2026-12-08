@@ -15,7 +15,7 @@ SAIDA.mkdir(exist_ok=True)
 CAPTURAS = [
     # A maior largura de cada lista é a do original, para não perder nitidez em telas 2x.
     ("lastro-financeiro.png", "lastro-financeiro", [640, 1000, 1500], 80),
-    ("Tribunal.png", "tribunal", [640, 1000, 1400, 1914], 80),
+    ("Tribunal.png", "tribunal", [640, 1000, 1400, 1885], 80),
     ("x9.jpeg", "x9", [640, 946], 78),
     ("festeja-painel.webp", "festeja-painel", [640, 1000, 1904], 80),
     ("forno-e-fatia-home.webp", "forno-e-fatia-home", [640, 1200], 80),
