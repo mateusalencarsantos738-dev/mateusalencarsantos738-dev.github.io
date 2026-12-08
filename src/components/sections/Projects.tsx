@@ -184,11 +184,11 @@ export function Projects() {
           <div className="project-card group grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
             <div className="md:col-span-7 order-2 md:order-1">
               <div className="card-shell rounded-[2rem] p-2 border overflow-hidden">
-                <div className="card-core w-full aspect-[4/3] rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-center">
+                <div className="card-core w-full aspect-[1885/957] rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-center">
                    <img
                      src="/img/tribunal-1000.webp"
                      srcSet={srcSet("tribunal", [640, 1000, 1400, 1885])}
-                     sizes="(min-width: 768px) min(84vw, 1045px), calc(150vw - 72px)"
+                     sizes="(min-width: 768px) min(56vw, 697px), calc(100vw - 48px)"
                      width={1885}
                      height={957}
                      loading="lazy"
