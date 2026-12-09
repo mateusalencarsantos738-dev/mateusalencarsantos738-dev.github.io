@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react"
 import { scrollReveal } from "../../lib/scroll"
 import { ArrowUpRight } from "lucide-react"
 import { MagneticButton } from "../ui/MagneticButton"
+import { RevealText } from "../motion/RevealText"
 import { WHATSAPP_URL, EMAIL } from "../../lib/utils"
 
 export function Contact() {
@@ -23,9 +24,9 @@ export function Contact() {
           Disponível para novos projetos
         </div>
 
-        <h2 className="contact-reveal text-5xl md:text-7xl lg:text-[7rem] font-display font-bold tracking-tight leading-[0.9] mb-8">
-          <span className="block">TEM UM PROJETO</span>
-          <span className="block text-muted-foreground opacity-80">EM MENTE?</span>
+        <h2 className="text-5xl md:text-7xl lg:text-[7rem] font-display font-bold tracking-tight leading-[0.9] mb-8">
+          <RevealText text="TEM UM PROJETO" className="block" />
+          <RevealText text="EM MENTE?" className="block" wordClassName="text-muted-foreground opacity-80" delay={0.2} />
         </h2>
         
         <p className="contact-reveal text-lg md:text-xl max-w-2xl mx-auto mb-12 text-balance" style={{ color: '#A1A1AA' }}>

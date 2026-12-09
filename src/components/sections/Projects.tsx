@@ -1,5 +1,9 @@
 import { useEffect, useRef } from "react"
-import { scrollReveal } from "../../lib/scroll"
+import { gsap } from "gsap"
+import { scrollReveal, loadScrollTrigger } from "../../lib/scroll"
+import { prefersReducedMotion } from "../../lib/motion"
+import { RevealText } from "../motion/RevealText"
+import { SectionLabel } from "../motion/SectionLabel"
 import { ArrowUpRight, Lock } from "lucide-react"
 import { ZoomImage } from "../ui/ZoomImage"
 
@@ -56,16 +60,76 @@ export function Projects() {
 
   useEffect(() => scrollReveal(
     containerRef,
-    ".project-card",
-    { y: 100, opacity: 0 },
+    ".project-text",
+    { y: 60, opacity: 0 },
     { y: 0, opacity: 1, duration: 1.2, stagger: 0.2, ease: "power3.out" },
     "top 70%",
   ), [])
+
+  // Each screenshot opens like a window as it enters the screen, while the
+  // image inside drifts slower than the page (parallax). The ghost word
+  // slides sideways with the scroll.
+  useEffect(() => {
+    const section = containerRef.current
+    if (!section || prefersReducedMotion()) return
+    let active = true
+    const ctx = gsap.context(() => {}, section)
+
+    loadScrollTrigger().then(() => {
+      if (!active) return
+      ctx.add(() => {
+        gsap.utils.toArray<HTMLElement>(".project-media").forEach(media => {
+          gsap.fromTo(media,
+            { clipPath: "inset(14% 10% 14% 10% round 2rem)", opacity: 0.4 },
+            {
+              clipPath: "inset(0% 0% 0% 0% round 2rem)",
+              opacity: 1,
+              ease: "none",
+              scrollTrigger: { trigger: media, start: "top 95%", end: "top 45%", scrub: 0.6 },
+            },
+          )
+          const img = media.querySelector(".project-img")
+          if (img) {
+            gsap.fromTo(img,
+              { scale: 1.18, yPercent: -6 },
+              {
+                scale: 1,
+                yPercent: 6,
+                ease: "none",
+                scrollTrigger: { trigger: media, start: "top bottom", end: "bottom top", scrub: true },
+              },
+            )
+          }
+        })
+        gsap.utils.toArray<HTMLElement>(".project-text").forEach(text => {
+          const tags = text.querySelectorAll(".project-tag")
+          gsap.from(tags, {
+            opacity: 0,
+            y: 14,
+            duration: 0.6,
+            stagger: 0.06,
+            scrollTrigger: { trigger: text, start: "top 80%", once: true },
+          })
+        })
+        gsap.to(".ghost-parallax", {
+          xPercent: -12,
+          ease: "none",
+          scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: true },
+        })
+      })
+    })
+
+    return () => {
+      active = false
+      ctx.revert()
+    }
+  }, [])
 
   return (
     <section id="projects" ref={containerRef} className="section-dark py-32 md:py-48 w-full relative z-10 overflow-hidden">
       {/* ── Ghost background word — editorial technique from reference ── */}
       {/* Large, low-opacity word creates presence without competing with content */}
+      <div aria-hidden="true" className="ghost-parallax absolute inset-0 pointer-events-none z-0">
       <div
         aria-hidden="true"
         data-text="WORK"
@@ -78,29 +142,30 @@ export function Projects() {
           whiteSpace: 'nowrap',
         }}
       />
+      </div>
       <div className="px-4 md:px-8 max-w-7xl mx-auto w-full relative z-10">
-        <div className="flex flex-col items-center text-center mb-16 md:mb-24">
-          <h2 className="text-sm uppercase tracking-widest font-bold mb-4 opacity-70">
-            / Selected Work
-          </h2>
-          <h3 className="text-4xl md:text-6xl font-display font-bold">
-            PROJETOS EM DESTAQUE
-          </h3>
+        <div className="mb-16 md:mb-24">
+          <SectionLabel index="03" label="Projetos" className="mb-8" />
+          <RevealText
+            as="h2"
+            text="PROJETOS EM DESTAQUE"
+            className="text-4xl md:text-6xl font-display font-bold leading-[0.95] tracking-tight"
+          />
         </div>
 
         <div className="flex flex-col gap-12 md:gap-24">
           {/* Project 0: Lastro Financeiro (público, individual) */}
           <div className="project-card group grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
-            <div className="md:col-span-5 flex flex-col items-start md:pl-8">
+            <div className="project-text md:col-span-5 flex flex-col items-start md:pl-8">
               <div className="flex flex-wrap gap-2 mb-6">
                 {["FastAPI", "React", "TypeScript", "PostgreSQL", "MCP"].map(tag => (
-                  <span key={tag} className="px-3 py-1 rounded-full text-xs font-medium" style={{ border: '1px solid var(--color-border)' }}>
+                  <span key={tag} className="project-tag px-3 py-1 rounded-full text-xs font-medium" style={{ border: '1px solid var(--color-border)' }}>
                     {tag}
                   </span>
                 ))}
               </div>
 
-              <h4 className="text-3xl md:text-4xl font-display font-bold mb-4">Lastro Financeiro</h4>
+              <h3 className="text-3xl md:text-4xl font-display font-bold mb-4">Lastro Financeiro</h3>
               <p style={{ color: 'var(--color-muted-foreground)' }} className="text-lg mb-8 text-balance">
                 Projeto pessoal de finanças que roda no computador do usuário, com os dados guardados localmente. Controla contas, cartões com compras parceladas, orçamentos por ciclo, metas e patrimônio, e tem um servidor MCP para assistentes de IA consultarem e registrarem dados.
               </p>
@@ -119,7 +184,7 @@ export function Projects() {
             </div>
 
             <div className="md:col-span-7">
-              <div className="card-shell rounded-[2rem] p-2 border overflow-hidden">
+              <div className="project-media card-shell rounded-[2rem] p-2 border overflow-hidden">
                 <div className="card-core w-full aspect-[4/3] rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-center">
                    <img
                      src="/img/lastro-financeiro-1000.webp"
@@ -130,7 +195,7 @@ export function Projects() {
                      loading="lazy"
                      decoding="async"
                      alt="Lastro Financeiro: visão geral com dados fictícios"
-                     className="w-full h-full object-cover object-left-top"
+                     className="project-img w-full h-full object-cover object-left-top"
                    />
                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                    <ZoomImage />
@@ -141,16 +206,16 @@ export function Projects() {
 
           {projectsWithLiveSites.map((project, index) => (
             <div key={project.name} className="project-card group grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
-              <div className={`md:col-span-5 flex flex-col items-start ${index === 0 ? "md:order-2" : "md:pl-8"}`}>
+              <div className={`project-text md:col-span-5 flex flex-col items-start ${index === 0 ? "md:order-2" : "md:pl-8"}`}>
                 <div className="flex flex-wrap gap-2 mb-6">
                   {project.tags.map(tag => (
-                    <span key={tag} className="px-3 py-1 rounded-full text-xs font-medium" style={{ border: '1px solid var(--color-border)' }}>
+                    <span key={tag} className="project-tag px-3 py-1 rounded-full text-xs font-medium" style={{ border: '1px solid var(--color-border)' }}>
                       {tag}
                     </span>
                   ))}
                 </div>
 
-                <h4 className="text-3xl md:text-4xl font-display font-bold mb-4">{project.name}</h4>
+                <h3 className="text-3xl md:text-4xl font-display font-bold mb-4">{project.name}</h3>
                 <p style={{ color: 'var(--color-muted-foreground)' }} className="text-lg mb-8 text-balance">
                   {project.description}
                 </p>
@@ -175,9 +240,9 @@ export function Projects() {
               </div>
 
               <div className="md:col-span-7">
-                <div className="card-shell rounded-[2rem] p-2 border overflow-hidden">
+                <div className="project-media card-shell rounded-[2rem] p-2 border overflow-hidden">
                   <div className="card-core w-full rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]">
-                    <img {...project.image} loading="lazy" decoding="async" className="block w-full h-auto" />
+                    <img {...project.image} loading="lazy" decoding="async" className="project-img block w-full h-auto" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                     <ZoomImage />
                   </div>
@@ -189,7 +254,7 @@ export function Projects() {
           {/* Project 1: TRI.bunal */}
           <div className="project-card group grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
             <div className="md:col-span-7 order-2 md:order-1">
-              <div className="card-shell rounded-[2rem] p-2 border overflow-hidden">
+              <div className="project-media card-shell rounded-[2rem] p-2 border overflow-hidden">
                 <div className="card-core w-full aspect-[1908/961] rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-center">
                    <img
                      src="/img/tribunal-1000.webp"
@@ -200,7 +265,7 @@ export function Projects() {
                      loading="lazy"
                      decoding="async"
                      alt="TRI.bunal"
-                     className="w-full h-full object-cover"
+                     className="project-img w-full h-full object-cover"
                    />
                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                    <ZoomImage />
@@ -208,16 +273,16 @@ export function Projects() {
               </div>
             </div>
             
-            <div className="md:col-span-5 order-1 md:order-2 flex flex-col items-start">
+            <div className="project-text md:col-span-5 order-1 md:order-2 flex flex-col items-start">
               <div className="flex flex-wrap gap-2 mb-6">
                 {["Django", "PostgreSQL", "OpenCV", "Celery", "Redis"].map(tag => (
-                  <span key={tag} className="px-3 py-1 rounded-full text-xs font-medium" style={{ border: '1px solid var(--color-border)' }}>
+                  <span key={tag} className="project-tag px-3 py-1 rounded-full text-xs font-medium" style={{ border: '1px solid var(--color-border)' }}>
                     {tag}
                   </span>
                 ))}
               </div>
               
-              <h4 className="text-3xl md:text-4xl font-display font-bold mb-4">TRI.bunal</h4>
+              <h3 className="text-3xl md:text-4xl font-display font-bold mb-4">TRI.bunal</h3>
               <p style={{ color: 'var(--color-muted-foreground)' }} className="text-lg mb-8 text-balance">
                 Projeto acadêmico focado em análise avançada utilizando processamento de imagens e tarefas assíncronas. Uma solução backend robusta projetada para escalabilidade e performance.
               </p>
@@ -233,16 +298,16 @@ export function Projects() {
 
           {/* Project 2: X9 Cidadão */}
           <div className="project-card group grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
-            <div className="md:col-span-5 flex flex-col items-start md:pl-8">
+            <div className="project-text md:col-span-5 flex flex-col items-start md:pl-8">
               <div className="flex flex-wrap gap-2 mb-6">
                 {["Java", "JavaFX", "MVC", "DAO"].map(tag => (
-                  <span key={tag} className="px-3 py-1 rounded-full text-xs font-medium" style={{ border: '1px solid var(--color-border)' }}>
+                  <span key={tag} className="project-tag px-3 py-1 rounded-full text-xs font-medium" style={{ border: '1px solid var(--color-border)' }}>
                     {tag}
                   </span>
                 ))}
               </div>
               
-              <h4 className="text-3xl md:text-4xl font-display font-bold mb-4">X9 Cidadão</h4>
+              <h3 className="text-3xl md:text-4xl font-display font-bold mb-4">X9 Cidadão</h3>
               <p style={{ color: 'var(--color-muted-foreground)' }} className="text-lg mb-8 text-balance">
                 Aplicação desktop desenvolvida para registro estruturado de problemas urbanos. Arquitetura MVC com integração de banco de dados nativa via DAO.
               </p>
@@ -256,7 +321,7 @@ export function Projects() {
             </div>
 
             <div className="md:col-span-7">
-              <div className="card-shell rounded-[2rem] p-2 border overflow-hidden">
+              <div className="project-media card-shell rounded-[2rem] p-2 border overflow-hidden">
                 <div className="card-core w-full aspect-[4/3] rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-center">
                    <img
                      src="/img/x9-946.webp"
@@ -267,7 +332,7 @@ export function Projects() {
                      loading="lazy"
                      decoding="async"
                      alt="X9 Cidadão"
-                     className="w-full h-full object-cover"
+                     className="project-img w-full h-full object-cover"
                    />
                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                    <ZoomImage />

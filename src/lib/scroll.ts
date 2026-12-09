@@ -1,4 +1,5 @@
 import { gsap } from "gsap"
+import { prefersReducedMotion } from "./motion"
 import type { ScrollTrigger as ScrollTriggerType } from "gsap/ScrollTrigger"
 
 let scrollTrigger: Promise<typeof ScrollTriggerType> | null = null
@@ -30,6 +31,9 @@ export function scrollReveal(
   to: gsap.TweenVars,
   start: string,
 ) {
+  // Reduced motion: leave everything visible and in place.
+  if (prefersReducedMotion()) return () => {}
+
   const ctx = gsap.context(() => {
     gsap.set(targets, from)
   }, scope)

@@ -161,28 +161,39 @@
 }
 
 
-/* ─── Cloud drift (AtmosphericBackground) ─────────────────────────────────────
-   Same motion the GSAP tweens did (x/scale, yoyo, sine.inOut), but as CSS
-   animations so they run on the compositor instead of the main thread. */
-@keyframes cloud-drift-far  { to { transform: translateX(10px)  scale(1.02); } }
-@keyframes cloud-drift-mid  { to { transform: translateX(-12px) scale(1.04); } }
-@keyframes cloud-drift-near { to { transform: translateX(18px)  scale(1.06); } }
-
-.cloud-drift-far,
-.cloud-drift-mid,
-.cloud-drift-near {
-  animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); /* sine.inOut */
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
-}
-.cloud-drift-far  { animation-name: cloud-drift-far;  animation-duration: 25s; }
-.cloud-drift-mid  { animation-name: cloud-drift-mid;  animation-duration: 20s; }
-.cloud-drift-near { animation-name: cloud-drift-near; animation-duration: 15s; }
-
 /* ─── Ghost words (WORK / TRAJETÓRIA) ─────────────────────────────────────────
    Decorative text drawn through a pseudo-element: it looks exactly the same,
    but it is not a text node, so contrast checkers no longer flag it. The
    element is also aria-hidden. */
 .ghost-text::before {
   content: attr(data-text);
+}
+
+/* ─── Tech marquee (Stack) ───────────────────────────────────────────────────
+   Icons start in greyscale and get their colour back under the mouse. On
+   touch screens there is no hover, so they show in colour from the start. */
+.tech-icon {
+  filter: grayscale(1) contrast(0.9) opacity(0.55);
+  transform: scale(1);
+  transition: filter 0.45s ease, transform 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.tech-item:hover .tech-icon {
+  filter: grayscale(0) contrast(1) opacity(1);
+  transform: scale(1.12);
+}
+@media (hover: none) {
+  .tech-icon { filter: none; }
+}
+
+/* Reduced motion: no movement, the list wraps into a still grid instead. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-row { mask-image: none !important; -webkit-mask-image: none !important; }
+  .marquee-track { width: auto; flex-wrap: wrap; justify-content: center; row-gap: 1rem; padding-inline: 1rem; }
+  .marquee-track > [aria-hidden="true"] { display: none; }
+}
+
+/* ─── Scroll progress bar ─────────────────────────────────────────────────── */
+.scroll-progress {
+  transform: scaleX(0);
+  transform-origin: left center;
 }

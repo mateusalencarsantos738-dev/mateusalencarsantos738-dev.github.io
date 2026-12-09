@@ -2,6 +2,7 @@ import { SmoothScroll } from "./components/layout/SmoothScroll"
 import { AtmosphericBackground } from "./components/layout/AtmosphericBackground"
 import { Navbar } from "./components/layout/Navbar"
 import { Footer } from "./components/layout/Footer"
+import { ScrollProgress } from "./components/layout/ScrollProgress"
 import { Hero } from "./components/sections/Hero"
 import { About } from "./components/sections/About"
 import { Stack } from "./components/sections/Stack"
@@ -18,6 +19,7 @@ function App() {
 
         <AtmosphericBackground />
 
+        <ScrollProgress />
         <Navbar />
         
         <main className="w-full flex flex-col items-center">
