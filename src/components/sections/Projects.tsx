@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
 import { scrollReveal } from "../../lib/scroll"
 import { ArrowUpRight, Lock } from "lucide-react"
+import { ZoomImage } from "../ui/ZoomImage"
 
 // Versões WebP geradas por scripts/otimizar-imagens.py (public/img/).
 const srcSet = (base: string, widths: number[]) =>
@@ -132,6 +133,7 @@ export function Projects() {
                      className="w-full h-full object-cover object-left-top"
                    />
                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                   <ZoomImage />
                 </div>
               </div>
             </div>
@@ -177,6 +179,7 @@ export function Projects() {
                   <div className="card-core w-full rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]">
                     <img {...project.image} loading="lazy" decoding="async" className="block w-full h-auto" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    <ZoomImage />
                   </div>
                 </div>
               </div>
@@ -200,6 +203,7 @@ export function Projects() {
                      className="w-full h-full object-cover"
                    />
                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                   <ZoomImage />
                 </div>
               </div>
             </div>
@@ -266,6 +270,7 @@ export function Projects() {
                      className="w-full h-full object-cover"
                    />
                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                   <ZoomImage />
                 </div>
               </div>
             </div>
