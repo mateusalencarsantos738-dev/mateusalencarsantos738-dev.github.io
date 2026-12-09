@@ -11,6 +11,9 @@ const srcSet = (base: string, widths: number[]) =>
 // "sizes" leva em conta a proporção de cada uma.
 const SIZES_CARD = "(min-width: 768px) min(56vw, 700px), calc(100vw - 48px)"
 
+// Capturas de painel com texto miúdo: pede uma versão maior que o card, para ficar nítida.
+const SIZES_PAINEL = "(min-width: 768px) min(84vw, 1045px), 150vw"
+
 const projectsWithLiveSites = [
   {
     name: "Festeja",
@@ -18,10 +21,10 @@ const projectsWithLiveSites = [
     tags: ["Flutter", "Django", "PostgreSQL", "Node.js"],
     image: {
       src: "/img/festeja-painel-1000.webp",
-      srcSet: srcSet("festeja-painel", [640, 1000, 1904]),
-      sizes: SIZES_CARD,
+      srcSet: srcSet("festeja-painel", [640, 1000, 1400, 1909]),
+      sizes: SIZES_PAINEL,
       alt: "Painel do Festeja com submissões de trabalhos, prazos e ações rápidas",
-      width: 1904,
+      width: 1909,
       height: 961,
     },
     links: [
@@ -184,13 +187,13 @@ export function Projects() {
           <div className="project-card group grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
             <div className="md:col-span-7 order-2 md:order-1">
               <div className="card-shell rounded-[2rem] p-2 border overflow-hidden">
-                <div className="card-core w-full aspect-[1885/957] rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-center">
+                <div className="card-core w-full aspect-[1908/961] rounded-[calc(2rem-0.5rem)] relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-center">
                    <img
                      src="/img/tribunal-1000.webp"
-                     srcSet={srcSet("tribunal", [640, 1000, 1400, 1885])}
-                     sizes="(min-width: 768px) min(56vw, 697px), calc(100vw - 48px)"
-                     width={1885}
-                     height={957}
+                     srcSet={srcSet("tribunal", [640, 1000, 1400, 1908])}
+                     sizes={SIZES_PAINEL}
+                     width={1908}
+                     height={961}
                      loading="lazy"
                      decoding="async"
                      alt="TRI.bunal"
